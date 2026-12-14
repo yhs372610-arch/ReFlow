@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Java / Spring Boot
+.gradle/
+build/
+target/
+.idea/
+*.iml
+
+# React
+node_modules/
+dist/
+.next/
+
+# 환경변수 및 보안
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 운영체제
+Thumbs.db
+.DS_Store
