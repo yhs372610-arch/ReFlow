@@ -11,8 +11,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 // T2 단계의 최소 보안 설정.
-// 로그인·회원 기능은 T5·T6에서 구현한다. 지금은 아래 GET API만 임시로 허용하고 나머지는 모두 막는다.
-// CSRF 보호는 기본값(활성화)을 그대로 유지한다.
+// 로그인·회원 기능은 T5·T6에서 구현한다. 지금은 아래 API만 임시로 허용하고 나머지는 모두 막는다.
+// CSRF 보호는 켜 둔다. 화면(React)이 토큰을 읽어 보낼 수 있도록 쿠키 방식으로 전달한다.
 @Configuration
 public class SecurityConfig {
 
@@ -24,11 +24,19 @@ public class SecurityConfig {
                         // TODO(T6): 승인제 도입 시 아래 업무 API는 인증된 ACTIVE 사용자만 허용하도록 변경
                         .requestMatchers(HttpMethod.GET,
                                 "/api/predict/next", "/api/waste/history", "/api/model/info").permitAll()
+                        // 저장 없이 계산만 하는 API
+                        .requestMatchers(HttpMethod.POST, "/api/simulations/compare").permitAll()
                         .anyRequest().authenticated()
                 )
+                // 토큰을 XSRF-TOKEN 쿠키로 보내고, POST 요청의 X-XSRF-TOKEN 헤더와 같은지 검사한다.
+                .csrf(csrf -> csrf.spa())
                 // 인증되지 않은 요청은 로그인 화면으로 보내지 않고 401을 돌려준다(PRD 7장).
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                        // CSRF 토큰이 없거나 틀리면 403을 돌려준다.
+                        // sendError()를 쓰면 /error 경로가 다시 보안 검사에 걸려 401로 바뀌므로 상태만 직접 지정한다.
+                        .accessDeniedHandler((request, response, e) ->
+                                response.setStatus(HttpStatus.FORBIDDEN.value()))
                 );
 
         return http.build();

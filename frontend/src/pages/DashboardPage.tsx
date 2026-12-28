@@ -54,6 +54,7 @@ export default function DashboardPage() {
   const region = historyData ?? predictData
   const header = (
     <header>
+      <title>운영 대시보드 · ReFlow</title>
       <h1 className="text-2xl font-bold">운영 대시보드</h1>
       <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
         {region && <span>{region.province} {region.district} · {region.waste_type}</span>}

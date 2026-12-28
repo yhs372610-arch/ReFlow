@@ -52,3 +52,30 @@ export interface ModelInfo {
   }
   limitations: string[]
 }
+
+// 가상 반입안 비교 (POST /api/simulations/compare)
+export interface SimulationFacility {
+  remaining_capacity_ton: number
+  contract_remaining_ton: number
+  eligible: boolean
+}
+
+export interface SimulationRequest {
+  demand_ton: number
+  facility_a: SimulationFacility
+  facility_b: SimulationFacility
+}
+
+export interface SimulationPlan {
+  allocations: { facility: string; allocated_ton: number }[]
+  total_allocated_ton: number
+  unallocated_ton: number
+  unallocated_reasons: { facility: string; code: string; message: string }[]
+}
+
+export interface SimulationResult {
+  demand_ton: number
+  unit: string
+  baseline: SimulationPlan
+  alternative: SimulationPlan
+}

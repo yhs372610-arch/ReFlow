@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
+import { NavLink } from 'react-router'
 
 interface AppLayoutProps {
   children: ReactNode
 }
 
+const MENUS = [
+  { path: '/', label: '운영 대시보드' },
+  { path: '/simulation', label: '반입안 비교' },
+]
+
 // 왼쪽 메뉴와 본문. 좁은 화면에서는 메뉴 버튼을 눌러 펼친다.
-// 반입안 비교 메뉴는 화면을 만드는 T4에서 추가한다(미구현 메뉴는 넣지 않는다).
+// 아직 만들지 않은 화면은 메뉴에 넣지 않는다.
 export default function AppLayout({ children }: AppLayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false)
 
@@ -30,13 +36,20 @@ export default function AppLayout({ children }: AppLayoutProps) {
           aria-label="주 메뉴"
           className={`px-3 pb-4 lg:block ${menuOpen ? 'block' : 'hidden'}`}
         >
-          <a
-            href="/"
-            aria-current="page"
-            className="block rounded-md bg-white/15 px-3 py-2 font-medium focus-visible:outline-white"
-          >
-            운영 대시보드
-          </a>
+          {MENUS.map((menu) => (
+            <NavLink
+              key={menu.path}
+              to={menu.path}
+              onClick={() => setMenuOpen(false)}
+              className={({ isActive }) =>
+                `mb-1 block rounded-md px-3 py-2 focus-visible:outline-white ${
+                  isActive ? 'bg-white/15 font-semibold' : 'hover:bg-white/10'
+                }`
+              }
+            >
+              {menu.label}
+            </NavLink>
+          ))}
         </nav>
       </aside>
       {/* min-w-0이 없으면 차트와 표가 본문을 밀어내 페이지가 가로로 넘친다. */}
