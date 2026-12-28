@@ -1,6 +1,6 @@
 # ReFlow 개발 작업 목록
 
-기준: PRD v0.4 초안(2026-12-28 FR-08·FR-09 추가) / 최종 갱신 2026-12-28. T0~T3a와 D1 완료, 다음 단계는 T3b이며 각 단계는 별도 승인 후 진행한다.
+기준: PRD v0.4 초안(2026-12-28 FR-08·FR-09 추가) / 최종 갱신 2026-12-28. T0~T3b와 D1 완료, 다음 단계는 T4이며 각 단계는 별도 승인 후 진행한다.
 
 | ID | 단계 | 상태 및 완료 조건 |
 |---|---|---|
@@ -9,7 +9,7 @@
 | T2 | Spring Boot 초기화 및 AI 연동 | 완료(2026-12-21 실행 확인). JDK 21, Spring Boot 4.2.1, Gradle 9.9.4 Wrapper(Groovy), webmvc·Lombok. 사용자 결정으로 MySQL·JPA·Security는 의존성+최소 설정만 포함(DB 접속은 환경변수, ddl-auto=none, Entity 없음, /api/health·/api/predict/next만 허용·나머지 401, CSRF 유지, 기본 임시 계정 비활성화). RestClient로 FastAPI 호출. gradlew test 11개 통과(DB 연결 contextLoads 포함). 실제 실행: /api/health 200, /api/predict/next 200·828.53톤·FastAPI와 필드·값 동일, FastAPI 중지 시 503. 오류 매핑 AI 오류 응답 502·타임아웃 504는 Mock 테스트로만 확인. 회원·로그인·React는 미구현 |
 | T3a | 실적·모델 정보 Java 연동 | 완료(2026-12-22 실행 확인). /api/waste/history, /api/model/info 구현(WasteHistoryResponse·ModelInfoResponse DTO, 공통 오류 처리 callAiServer). gradlew test 18개 통과. 실제 실행: 세 API 모두 Spring 응답과 FastAPI 응답의 전체 JSON(중첩 구조·값·정수 타입) 동일, 142개월·828.81톤, history와 predict의 data_version·observed_through 일치, FastAPI 중지 시 두 API 503. 미완료: 서버 측 해시 불일치 감지 로직은 없음(PRD 보완 항목) |
 | D1 | 프론트엔드 설계 승인 관문 | 완료(2026-12-28 사용자 승인). 참고 사례 19개 조사(추가 8개 중 4개는 공개 화면 직접 관찰, 1차 11개는 재관찰하지 않음), DESIGN.md 색상·대시보드·반입안 비교 와이어프레임 확정. RAG 화면은 R4, 인증·관리자 화면은 보안 요구 승인 후 별도 확정. 실제 브라우저 검수는 T3b에서 진행 |
-| T3b | React 실적·예측 핵심 화면 | 미착수. D1 승인 이후 로컬 연결. 실제/예측 구분, 로딩·오류 상태, 반응형·접근성·브라우저 검수 |
+| T3b | React 실적·예측 핵심 화면 | 완료(2026-12-28 실행 확인). frontend/에 React 19·Vite 8·TypeScript·Tailwind 4·Recharts 3으로 대시보드 구현, Vite 프록시로 Spring API 3개 연결. 계산 함수 테스트 8개·lint·build 통과. Chrome에서 1280/1440/1920/768/390px 가로 넘침 없음, 키보드로 차트 값 확인, FastAPI 중지 시 503 오류 화면과 재실행 후 다시 시도 복구 확인. 예측만 실패·실적만 실패·버전 불일치·빈 데이터·누락 월·로딩은 모의 응답으로 확인. 미확인: 스크린리더, Chrome 외 브라우저, 실제 사용자 테스트 |
 | T4 | 가상 반입안 비교 | PRD의 100톤 A/B 네 가지 수락 테스트 및 미배정 사유. 로컬 핵심 MVP 완료 |
 | M1 | 데이터 자동 수집·검증 (FR-09) | 미착수. T4 이후. 공공데이터 API 인증키는 M1을 시작할 때 사용자가 발급해 환경변수에 저장(2026-12-28 보류 결정). 제공 연도 범위 확인, 새 데이터 확인, 미집계 0·누락·중복·과거 값 수정 검사, 이전 데이터 보관. 갱신 기준은 신규 실적 3개월치 |
 | M2 | 전처리·학습·평가 코드 정리 | 미착수. M1 이후. 노트북의 전처리·학습·평가를 실행 가능한 코드로 사용자가 작성, Claude Code는 검토와 테스트 지원. 현재 데이터로 기존 결과(828.53톤, 130개)와 같은지 확인. 데이터가 바뀌어도 통과하도록 고정 테스트 데이터 분리 |
