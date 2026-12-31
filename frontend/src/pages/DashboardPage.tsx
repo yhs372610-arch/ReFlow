@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import ErrorState from '../components/ErrorState'
 import MetricCard, { LoadingText, MetricValue } from '../components/MetricCard'
 import ModelInfoPanel from '../components/ModelInfoPanel'
@@ -103,12 +104,20 @@ export default function DashboardPage() {
             />
           )}
           {predictData && !versionMismatch && (
-            <MetricValue
-              value={formatTon(predictData.predict_amount_ton)}
-              note={latestAmount === null
-                ? '전월 실적이 없어 비교할 수 없습니다'
-                : `전월 대비 ${describeChange(latestAmount, predictData.predict_amount_ton)}`}
-            />
+            <>
+              <MetricValue
+                value={formatTon(predictData.predict_amount_ton)}
+                note={latestAmount === null
+                  ? '전월 실적이 없어 비교할 수 없습니다'
+                  : `전월 대비 ${describeChange(latestAmount, predictData.predict_amount_ton)}`}
+              />
+              <Link
+                to="/simulation?from=forecast"
+                className="mt-3 inline-block rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white"
+              >
+                이 예측으로 반입안 만들기
+              </Link>
+            </>
           )}
         </MetricCard>
 

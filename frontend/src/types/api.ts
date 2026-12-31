@@ -79,3 +79,30 @@ export interface SimulationResult {
   baseline: SimulationPlan
   alternative: SimulationPlan
 }
+
+// 저장한 반입안 1건 (POST /api/simulations, GET /api/simulations/{id})
+export interface SavedSimulation {
+  id: number
+  title: string
+  target_month: string
+  created_at: string
+  facility_a: SimulationFacility
+  facility_b: SimulationFacility
+  result: SimulationResult
+}
+
+// 저장한 반입안 목록 (GET /api/simulations)
+export interface SavedSimulationList {
+  items: {
+    id: number
+    title: string
+    target_month: string
+    demand_ton: number
+    baseline_unallocated_ton: number
+    alternative_unallocated_ton: number
+    created_at: string
+  }[]
+  page: number
+  size: number
+  total_count: number
+}

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  checkTonInput, describeDifference, formatAmount, getAllocatedPercent, getAllocatedTon,
+  calculateDemand, checkMonthInput, checkRatioInput, checkTitleInput, checkTonInput, countPages, describeConclusion,
+  describeDifference, formatAmount, formatSavedAt, getAllocatedPercent, getAllocatedTon, parsePage,
 } from '../src/utils/simulation.ts'
 
 test('올바른 톤 입력은 통과한다', () => {
@@ -38,4 +39,43 @@ test('계획에 없는 시설은 0톤이 아니라 null이다', () => {
   assert.equal(getAllocatedTon(plan, 'A'), 0)
   assert.equal(getAllocatedTon(plan, 'B'), null)
   assert.equal(formatAmount(1234.5), '1,234.5')
+})
+
+test('예측량에 비율을 곱해 둘째 자리까지 계산한다', () => {
+  assert.equal(calculateDemand(828.53, 85), 704.25)
+  assert.equal(calculateDemand(828.5349, 100), 828.53)
+  assert.equal(calculateDemand(828.53, 0), 0)
+  // 1.005 * 100은 100.49999...라 그냥 반올림하면 1이 된다.
+  assert.equal(calculateDemand(2.01, 50), 1.01)
+})
+
+test('비율은 0~100이고 둘째 자리까지 입력한다', () => {
+  for (const text of ['0', '85', '99.99', '100']) assert.equal(checkRatioInput(text), '')
+  for (const text of ['', '-1', '100.01', '101', '85%', '1.234']) assert.notEqual(checkRatioInput(text), '')
+})
+
+test('저장할 제목과 대상 월을 서버와 같은 규칙으로 검사한다', () => {
+  assert.notEqual(checkTitleInput('   '), '')
+  assert.equal(checkTitleInput('😀'.repeat(100)), '')
+  assert.notEqual(checkTitleInput('가'.repeat(101)), '')
+  assert.equal(checkMonthInput('2026-12'), '')
+  for (const text of ['', '2026-13', '2026-1', '1999-12']) assert.notEqual(checkMonthInput(text), '')
+})
+
+test('결론은 배정할 곳이 없는 물량을 먼저 알린다', () => {
+  const plan = (left: number) => ({
+    allocations: [], total_allocated_ton: 100 - left, unallocated_ton: left, unallocated_reasons: [],
+  })
+  const result = (a: number, b: number) => ({ demand_ton: 100, unit: 'ton', baseline: plan(a), alternative: plan(b) })
+  assert.equal(describeConclusion(result(20, 10)), '시설 B까지 사용해도 10톤은 배정할 곳이 없습니다.')
+  assert.equal(describeConclusion(result(20, 0)), '시설 B까지 사용하면 모두 배정할 수 있습니다.')
+  assert.equal(describeConclusion(result(0, 0)), '시설 A만으로 모두 배정할 수 있습니다.')
+})
+
+test('저장 시각과 쪽 번호를 표시용으로 바꾼다', () => {
+  assert.equal(formatSavedAt('2026-12-31T11:32:13.02269'), '2026-12-31 11:32')
+  assert.equal(parsePage('3'), 3)
+  for (const text of [null, '', '0', '-1', 'abc', '1.5']) assert.equal(parsePage(text), 1)
+  assert.equal(countPages(20, 20), 1)
+  assert.equal(countPages(21, 20), 2)
 })
