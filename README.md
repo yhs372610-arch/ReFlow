@@ -177,6 +177,24 @@ erDiagram
 - 전체 평균은 줄었지만, 날 수를 더한 쪽이 더 정확한 달은 107개월 중 61개월입니다. 차이가 작아 우연일 가능성도 있습니다.
 - 실적을 추가하면 `ai-server`에서 `train_model.py`를 다시 실행합니다. 모델과 화면에 보이는 학습 기간·오차가 함께 바뀝니다.
 
+### 지자체 파일 읽기 (만드는 중)
+
+기관마다 모양이 다른 엑셀·CSV를 월별 자료로 바꾸는 기능입니다. 지금은 [파일을 읽고](ai-server/import_table.py) [열 이름 사전으로 역할을 정해](ai-server/import_rules.py) [검사하는](ai-server/import_values.py) 부분까지 있고, API와 화면에는 아직 연결하지 않았습니다. 단위가 없거나 음수, 중복, 아파트별 자료처럼 그대로 저장하면 안 되는 파일은 막습니다.
+
+[시험 파일 30개](ai-server/import_samples)와 정답을 코드보다 먼저 만들었고, 그중 10개는 코드를 고정한 뒤 처음 돌렸습니다.
+
+| 열 이름 사전만 쓴 결과 | 만들면서 쓴 20개 | 마지막 10개 |
+|---|---|---|
+| 열의 역할을 모두 맞힌 파일 | 19 / 20 | 7 / 10 |
+| 월별 값을 끝까지 맞게 읽은 파일 | 12 / 13 | 3 / 5 |
+| 막아야 할 파일을 막은 수 | 7 / 7 | 5 / 5 |
+| 막지 못하고 읽은 틀린 값 | 0개 | 0개 |
+| 막지 않았지만 빠진 값 | 0개 | 24개 |
+
+- 빠진 24개는 `일반폐기물`, `음식폐기물`이 사전에 없어 읽지 않은 값입니다. 읽지 않은 열이 있다는 경고는 나옵니다. 마지막 10개의 결과를 보고 사전을 고치지는 않았습니다.
+- 역할을 사람이 바로잡으면 받아도 되는 18개를 모두 정답대로 읽습니다.
+- 시험 파일은 직접 만든 것이라 실제 지자체 파일의 정확도를 뜻하지 않습니다.
+
 ## 문제 해결
 
 ### 1. 서버 오류가 모두 "401 인증 필요"로 바뀜
@@ -292,6 +310,7 @@ cd ..\ai-server; $env:PYTHONUTF8 = "1"
 ..\.venv\Scripts\python.exe test_predict_next.py
 ..\.venv\Scripts\python.exe test_data_version.py
 ..\.venv\Scripts\python.exe test_train_model.py
+..\.venv\Scripts\python.exe test_import.py
 ```
 
 `TEST_DB_URL`이 없으면 DB 연결 테스트만 건너뛰고 나머지는 실행합니다.
@@ -314,7 +333,7 @@ PR을 올리거나 main에 머지하면 [GitHub Actions](.github/workflows/test.
 |---|---|
 | Backend (JUnit) | 61개 통과(MySQL 연결 테스트 24개 포함) |
 | Frontend (Node test) | 20개 통과, lint·build 통과 |
-| AI Server (스크립트) | 4개 통과 |
+| AI Server (스크립트) | 5개 통과 |
 
 | 추가 확인 | 결과 |
 |---|---|
