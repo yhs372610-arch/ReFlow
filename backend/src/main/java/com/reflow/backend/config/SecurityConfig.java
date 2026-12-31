@@ -1,5 +1,6 @@
 package com.reflow.backend.config;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,6 +21,9 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
+                        // 415·406·500 등은 서버가 내부에서 /error로 다시 넘겨 응답을 만든다.
+                        // 이 내부 이동까지 막으면 모든 오류가 401로 바뀐다. 밖에서 /error를 직접 부르는 것은 계속 막힌다.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         // TODO(T6): 승인제 도입 시 아래 업무 API는 인증된 ACTIVE 사용자만 허용하도록 변경
                         .requestMatchers(HttpMethod.GET,

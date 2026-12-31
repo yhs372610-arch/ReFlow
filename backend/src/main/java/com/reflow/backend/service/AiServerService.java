@@ -73,17 +73,35 @@ public class AiServerService {
 
         } catch (ResourceAccessException e) {
             // 네트워크 문제: 대기 시간 초과(504)와 그 밖의 연결 실패(503)를 구분한다.
-            if (e.getCause() instanceof SocketTimeoutException) {
-                log.warn("AI 서버 대기 시간 초과: uri={}", uri);
-                throw new AiServerException(HttpStatus.GATEWAY_TIMEOUT, "AI 서버 응답 시간이 초과되었습니다.");
+            if (isTimeout(e)) {
+                throw timeoutException(uri);
             }
             log.warn("AI 서버 연결 실패: uri={}, {}", uri, e.getMessage());
             throw new AiServerException(HttpStatus.SERVICE_UNAVAILABLE, "AI 서버에 연결할 수 없습니다.");
 
         } catch (RestClientException e) {
+            // 본문을 받다가 멈춘 경우는 ResourceAccessException이 아니라 이쪽으로 온다.
+            if (isTimeout(e)) {
+                throw timeoutException(uri);
+            }
             // 응답 JSON을 읽을 수 없는 경우 등
             log.warn("AI 서버 응답 처리 실패: uri={}, {}", uri, e.getMessage());
             throw new AiServerException(HttpStatus.BAD_GATEWAY, "AI 서버 응답을 처리할 수 없습니다.");
         }
+    }
+
+    // 시간 초과가 여러 겹의 예외로 감싸여 올 수 있어 원인을 끝까지 따라간다.
+    private boolean isTimeout(Throwable e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SocketTimeoutException) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private AiServerException timeoutException(String uri) {
+        log.warn("AI 서버 대기 시간 초과: uri={}", uri);
+        return new AiServerException(HttpStatus.GATEWAY_TIMEOUT, "AI 서버 응답 시간이 초과되었습니다.");
     }
 }

@@ -14,8 +14,7 @@ from prediction import (
 
 from waste_data import (
     load_waste_data,
-    validate_waste_data,
-    get_data_version
+    validate_waste_data
 )
 
 from fastapi import FastAPI, HTTPException
@@ -77,7 +76,7 @@ def predict_next():
         "model": "Linear Regression",
         "predict_amount_ton": prediction,
         "unit": "ton",
-        "data_version": get_data_version()
+        "data_version": general.attrs["data_version"]
     }
 
 # 과거 배출량 조회
@@ -98,7 +97,7 @@ def waste_history():
         "district": "영도구",
         "waste_type": "일반쓰레기",
         "unit": "ton",
-        "data_version": get_data_version(),
+        "data_version": general.attrs["data_version"],
         "observed_from": history["date"].min(),
         "observed_through": history["date"].max(),
         "count": len(records),

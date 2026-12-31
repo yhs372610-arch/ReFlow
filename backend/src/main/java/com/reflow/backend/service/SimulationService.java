@@ -18,7 +18,7 @@ public class SimulationService {
     public SimulationResponse compare(SimulationRequest request) {
         validate(request);
 
-        BigDecimal demand = request.getDemandTon();
+        BigDecimal demand = simplifyZero(request.getDemandTon());
         SimulationRequest.Facility a = request.getFacilityA();
         SimulationRequest.Facility b = request.getFacilityB();
 
@@ -42,8 +42,8 @@ public class SimulationService {
     private BigDecimal allocate(String name, SimulationRequest.Facility facility, BigDecimal demand,
                                 List<SimulationResponse.Allocation> allocations,
                                 List<SimulationResponse.Reason> reasons) {
-        BigDecimal capacity = facility.getRemainingCapacityTon();
-        BigDecimal contract = facility.getContractRemainingTon();
+        BigDecimal capacity = simplifyZero(facility.getRemainingCapacityTon());
+        BigDecimal contract = simplifyZero(facility.getContractRemainingTon());
 
         // 자격이 확인된 시설에만 min(잔여 수요, 잔여용량, 계약 잔여량)을 배정한다.
         BigDecimal allocated = BigDecimal.ZERO;
@@ -57,6 +57,11 @@ public class SimulationService {
             addReasons(name, facility, reasons);
         }
         return left;
+    }
+
+    // 0e-999999999처럼 지수가 큰 0은 뺄셈할 때 자릿수를 맞추다 ArithmeticException이 나므로 0으로 바꾼다.
+    private BigDecimal simplifyZero(BigDecimal value) {
+        return value.signum() == 0 ? BigDecimal.ZERO : value;
     }
 
     // 이 시설이 더 받지 못한 이유. 두 한도가 같으면 둘 다 원인이므로 모두 기록한다.
