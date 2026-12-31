@@ -4,8 +4,6 @@ from schemas import (
     PredictNextResponse
 )
 
-from schemas import PredictRequest
-
 from prediction import (
     model,
     create_next_features,
@@ -14,22 +12,17 @@ from prediction import (
 
 from waste_data import (
     load_waste_data,
-    validate_waste_data,
-    get_data_version
+    validate_waste_data
 )
 
-from fastapi import FastAPI, HTTPException
-from pathlib import Path
+from fastapi import FastAPI
 
 import pandas as pd
-import joblib
 
 app = FastAPI(
     title = "ReFlow AI Server",
     version = "0.1.0",
 )
-
-BASE_DIR = Path(__file__).resolve().parent
 
 @app.get("/")
 def home():
@@ -77,7 +70,7 @@ def predict_next():
         "model": "Linear Regression",
         "predict_amount_ton": prediction,
         "unit": "ton",
-        "data_version": get_data_version()
+        "data_version": general.attrs["data_version"]
     }
 
 # 과거 배출량 조회
@@ -98,7 +91,7 @@ def waste_history():
         "district": "영도구",
         "waste_type": "일반쓰레기",
         "unit": "ton",
-        "data_version": get_data_version(),
+        "data_version": general.attrs["data_version"],
         "observed_from": history["date"].min(),
         "observed_through": history["date"].max(),
         "count": len(records),
@@ -150,6 +143,6 @@ def model_info():
             "직전 월 실적이 확보되었다고 가정한 1개월 앞 예측",
             "평가 지표는 운영 모델 재학습 이전의 실험 결과",
             "MAE는 미래 예측의 오차 범위를 보장하지 않음",
-            "날씨, 인구, 지역 행사 등 외부 변수 비만영"
+            "날씨, 인구, 지역 행사 등 외부 변수 미반영"
         ]
     }

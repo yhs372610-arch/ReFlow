@@ -5,7 +5,7 @@ import com.reflow.backend.service.AiServerService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// 모델 정보 조회 API (FR-03)
+// 모델 정보 조회 API
 @RestController
 public class ModelInfoController {
 

@@ -1,0 +1,43 @@
+@import 'tailwindcss';
+
+/* 화면 공통 색상. bg-brand, text-body처럼 이름으로 사용한다. */
+@theme {
+  --color-brand: #167d65;
+  --color-sidebar: #142b27;
+  --color-page: #f5f7f9;
+  --color-surface: #ffffff;
+  --color-body: #182230;
+  --color-muted: #52616f;
+  --color-line: #d8e0e5;
+  --color-control: #7b8a97;
+  --color-observed: #2f6db8;
+  --color-forecast: #167d65;
+  --color-warning: #92400e;
+  --color-danger: #b91c1c;
+  --font-sans: system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-body);
+  /* 숫자의 폭을 같게 해서 표와 카드에서 자릿수를 맞춘다. */
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+
+/* 키보드로 이동할 때 현재 위치를 분명하게 표시한다. */
+:focus-visible {
+  outline: 2px solid var(--color-observed);
+  outline-offset: 2px;
+}
+
+/* 차트 안의 값 이름표. 흰 테두리를 둘러 선과 겹쳐도 읽을 수 있게 한다. */
+.chart-label {
+  fill: var(--color-body);
+  font-size: 13px;
+  font-weight: 600;
+  stroke: var(--color-surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

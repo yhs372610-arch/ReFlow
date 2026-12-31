@@ -4,6 +4,7 @@ from fastapi import HTTPException
 import pandas as pd
 import numpy as np
 import hashlib
+import io
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -12,8 +13,11 @@ DATA_PATH = (
 )
 
 def load_waste_data():
+    # 파일을 한 번만 읽어 수치와 data_version이 항상 같은 내용에서 나오게 한다.
+    file_data = DATA_PATH.read_bytes()
+
     df = pd.read_csv(
-        DATA_PATH,
+        io.BytesIO(file_data),
         encoding="utf-8-sig",
         parse_dates=["date"]
     )
@@ -25,6 +29,8 @@ def load_waste_data():
     general = general.sort_values(
         "date"
     ).reset_index(drop=True)
+
+    general.attrs["data_version"] = hashlib.sha256(file_data).hexdigest()
 
     return general
 
@@ -60,9 +66,3 @@ def validate_waste_data(general):
             status_code=500,
             detail="유효하지 않은 배출량 데이터가 존재합니다."
         )
-
-def get_data_version():
-    file_data = DATA_PATH.read_bytes()
-    data_hash = hashlib.sha256(file_data).hexdigest()
-
-    return data_hash
