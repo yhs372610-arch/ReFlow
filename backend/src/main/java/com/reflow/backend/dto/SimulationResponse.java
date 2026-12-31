@@ -1,6 +1,7 @@
 package com.reflow.backend.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.reflow.backend.entity.ShortageReason;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -60,5 +61,9 @@ public class SimulationResponse {
         private String code;
 
         private String message;
+
+        public static Reason of(String facility, ShortageReason reason) {
+            return new Reason(facility, reason.name(), reason.getMessage());
+        }
     }
 }

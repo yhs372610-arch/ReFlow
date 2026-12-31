@@ -2,6 +2,7 @@ package com.reflow.backend.service;
 
 import com.reflow.backend.dto.SimulationRequest;
 import com.reflow.backend.dto.SimulationResponse;
+import com.reflow.backend.entity.ShortageReason;
 import com.reflow.backend.exception.InvalidSimulationException;
 import org.springframework.stereotype.Service;
 
@@ -68,16 +69,16 @@ public class SimulationService {
     private void addReasons(String name, SimulationRequest.Facility facility,
                             List<SimulationResponse.Reason> reasons) {
         if (!facility.getEligible()) {
-            reasons.add(new SimulationResponse.Reason(name, "NOT_ELIGIBLE", "반입 자격 미확인"));
+            reasons.add(SimulationResponse.Reason.of(name, ShortageReason.NOT_ELIGIBLE));
             return;
         }
 
         int compared = facility.getRemainingCapacityTon().compareTo(facility.getContractRemainingTon());
         if (compared <= 0) {
-            reasons.add(new SimulationResponse.Reason(name, "CAPACITY_SHORTAGE", "잔여용량 부족"));
+            reasons.add(SimulationResponse.Reason.of(name, ShortageReason.CAPACITY_SHORTAGE));
         }
         if (compared >= 0) {
-            reasons.add(new SimulationResponse.Reason(name, "CONTRACT_SHORTAGE", "계약 한도 부족"));
+            reasons.add(SimulationResponse.Reason.of(name, ShortageReason.CONTRACT_SHORTAGE));
         }
     }
 
