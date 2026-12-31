@@ -28,7 +28,8 @@ public class SecurityConfig {
                         // 로그인 기능을 넣으면 아래 업무 API는 인증된 사용자만 허용하도록 바꿔야 한다.
                         .requestMatchers(HttpMethod.GET,
                                 "/api/predict/next", "/api/waste/history", "/api/model/info",
-                                "/api/simulations", "/api/simulations/*").permitAll()
+                                "/api/simulations", "/api/simulations/*",
+                                "/api/regions", "/api/regions/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/simulations/compare", "/api/simulations").permitAll()
                         .anyRequest().authenticated()
                 )

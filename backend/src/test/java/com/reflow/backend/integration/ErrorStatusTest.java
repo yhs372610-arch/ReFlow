@@ -1,5 +1,6 @@
 package com.reflow.backend.integration;
 
+import com.reflow.backend.service.RegionService;
 import com.reflow.backend.service.SimulationHistoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,9 @@ class ErrorStatusTest {
     // DB를 끄고 실행하므로 DB를 쓰는 서비스는 가짜로 바꾼다.
     @MockitoBean
     private SimulationHistoryService simulationHistoryService;
+
+    @MockitoBean
+    private RegionService regionService;
 
     @LocalServerPort
     private int port;
