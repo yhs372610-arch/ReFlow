@@ -27,9 +27,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         // 로그인 기능을 넣으면 아래 업무 API는 인증된 사용자만 허용하도록 바꿔야 한다.
                         .requestMatchers(HttpMethod.GET,
-                                "/api/predict/next", "/api/waste/history", "/api/model/info").permitAll()
-                        // 저장 없이 계산만 하는 API
-                        .requestMatchers(HttpMethod.POST, "/api/simulations/compare").permitAll()
+                                "/api/predict/next", "/api/waste/history", "/api/model/info",
+                                "/api/simulations", "/api/simulations/*").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/simulations/compare", "/api/simulations").permitAll()
                         .anyRequest().authenticated()
                 )
                 // 토큰을 XSRF-TOKEN 쿠키로 보내고, POST 요청의 X-XSRF-TOKEN 헤더와 같은지 검사한다.

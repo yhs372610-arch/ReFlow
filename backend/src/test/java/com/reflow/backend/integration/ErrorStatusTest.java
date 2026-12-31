@@ -1,9 +1,11 @@
 package com.reflow.backend.integration;
 
+import com.reflow.backend.service.SimulationHistoryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -27,6 +29,10 @@ class ErrorStatusTest {
             """;
 
     private final HttpClient client = HttpClient.newHttpClient();
+
+    // DB를 끄고 실행하므로 DB를 쓰는 서비스는 가짜로 바꾼다.
+    @MockitoBean
+    private SimulationHistoryService simulationHistoryService;
 
     @LocalServerPort
     private int port;

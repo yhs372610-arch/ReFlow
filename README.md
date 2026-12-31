@@ -40,6 +40,7 @@
 - **데이터 버전 확인**: 실적과 예측에 데이터 파일의 SHA-256을 붙이고, 서로 다르면 예측을 표시하지 않습니다.
 - **모델 정보 공개**: 학습 기간, 비교 모델의 오차, 한계를 화면에 그대로 보여 줍니다.
 - **반입안 비교**: 기존안(시설 A)과 대안(A 다음 B)을 같은 요청량으로 계산하고, 용량 부족·계약 한도 부족·자격 미확인을 구분합니다.
+- **반입안 저장과 이력 조회(API)**: 서버가 다시 계산한 결과를 MySQL에 저장합니다. 같은 요청이 여러 번 와도 한 건만 저장합니다. 화면은 아직 없습니다.
 
 ## 기술 스택
 
@@ -49,7 +50,7 @@
 | AI Server | Python 3.14, FastAPI, pandas, scikit-learn(Linear Regression) |
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS 4, Recharts 3 |
 | Test | JUnit 5, MockMvc, AssertJ, Node.js test runner, FastAPI TestClient |
-| DB | MySQL 8 (연결 설정만 있고 아직 테이블 없음) |
+| DB | MySQL 8, Spring Data JPA, Flyway |
 
 ## 구조와 ERD
 
@@ -61,13 +62,46 @@ flowchart LR
     F --> C[(실적 CSV)]
     F --> M[(joblib 모델)]
     S -->|반입안 계산| S
-    S -.연결만 설정.-> D[(MySQL)]
+    S -->|반입안 저장·조회| D[(MySQL)]
 ```
 
 - **Spring Boot**: 입력 검증, 반입안 계산, 보안, AI 서버 오류를 502·503·504로 변환
 - **FastAPI**: 실적 조회와 예측. 화면은 이 서버를 직접 호출하지 않습니다.
 
-**ERD는 없습니다.** JPA Entity와 테이블이 아직 없기 때문입니다. 현재 저장 데이터는 아래 CSV 하나이며, 반입안 비교 결과는 저장하지 않습니다.
+```mermaid
+erDiagram
+    simulation ||--|{ simulation_facility : "입력한 시설 A, B"
+    simulation_facility ||--|{ simulation_allocation : "안별 배정 결과"
+    simulation {
+        BIGINT id PK
+        CHAR request_key UK "중복 저장 방지"
+        VARCHAR title
+        DATE target_month
+        DECIMAL demand_ton
+        DATETIME created_at
+    }
+    simulation_facility {
+        BIGINT id PK
+        BIGINT simulation_id FK
+        VARCHAR facility_code "A, B"
+        DECIMAL remaining_capacity_ton
+        DECIMAL contract_remaining_ton
+        BOOLEAN eligible
+    }
+    simulation_allocation {
+        BIGINT id PK
+        BIGINT facility_id FK
+        VARCHAR plan_type "기존안, 대안"
+        DECIMAL allocated_ton
+        VARCHAR shortage_reason "없으면 NULL"
+    }
+```
+
+- 계산 결과도 저장해, 나중에 배정 규칙이 바뀌어도 당시 결과가 유지됩니다.
+- 총 배정량과 미배정량은 배정량을 더해 구할 수 있어 저장하지 않습니다.
+- 테이블은 [Flyway SQL](backend/src/main/resources/db/migration/V1__create_simulation.sql)로 만듭니다.
+
+월별 실적은 DB가 아니라 CSV에서 읽습니다.
 
 | 컬럼 | 예시 | 설명 |
 |---|---|---|
@@ -115,12 +149,16 @@ flowchart LR
 | GET | `/api/predict/next` | 다음 달 예측 |
 | GET | `/api/model/info` | 학습 기간, 비교 모델 오차, 한계 |
 | POST | `/api/simulations/compare` | 기존안과 대안 비교. CSRF 토큰 필요 |
+| POST | `/api/simulations` | 다시 계산해 저장. 새로 저장하면 201, 이미 저장된 같은 요청이면 200. CSRF 토큰 필요 |
+| GET | `/api/simulations?page=0&size=20` | 저장한 반입안 목록(최근 순) |
+| GET | `/api/simulations/{id}` | 입력 조건과 저장 당시 결과 |
 
 | 상태 | 의미 |
 |---|---|
 | 400 | 음수, 빈 값, 소수점 셋째 자리 이상 등 잘못된 입력 |
 | 401 / 403 | 허용하지 않은 경로 / CSRF 토큰 없음·불일치 |
-| 502 / 503 / 504 | AI 서버의 오류 응답 / 연결 실패 / 시간 초과 |
+| 404 / 409 | 저장된 반입안 없음 / 같은 요청 키로 다른 내용 저장 |
+| 502 / 503 / 504 | AI 서버의 오류 응답 / AI 서버나 DB 연결 실패 / AI 서버 시간 초과 |
 
 <details>
 <summary>반입안 비교 요청 예시</summary>
@@ -134,6 +172,8 @@ flowchart LR
 ```
 
 기존안은 80톤 배정·20톤 미배정, 대안은 90톤 배정·10톤 미배정입니다.
+
+저장할 때는 `"request_key": "UUID"`, `"title": "12월 기본안"`, `"target_month": "2026-12"`를 더해 `/api/simulations`로 보냅니다.
 
 </details>
 
@@ -157,7 +197,7 @@ cd ai-server
 ```
 
 ```powershell
-# 2) Spring Boot. 시연용 DB를 따로 쓰려면 DB_URL로 지정합니다.
+# 2) Spring Boot. 처음 실행하면 DB_URL의 DB에 테이블을 만듭니다. 비어 있는 DB를 지정하세요.
 cd backend
 $env:DB_USERNAME = "계정"
 $env:DB_PASSWORD = "비밀번호"
@@ -172,9 +212,10 @@ npm ci
 npm run dev
 ```
 
-테스트:
+테스트(DB 테스트는 `TEST_DB_URL`이 있을 때만 실행하며, 테스트 데이터가 남으므로 전용 DB를 지정합니다):
 
 ```powershell
+$env:TEST_DB_URL = "jdbc:mysql://localhost:3306/reflow_test?createDatabaseIfNotExist=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
 cd backend; .\gradlew.bat test
 cd ..\frontend; npm test; npm run lint; npm run build
 cd ..\ai-server; $env:PYTHONUTF8 = "1"
@@ -183,7 +224,7 @@ cd ..\ai-server; $env:PYTHONUTF8 = "1"
 ..\.venv\Scripts\python.exe test_data_version.py
 ```
 
-DB 환경변수가 없으면 DB 연결 테스트 1개만 건너뜁니다.
+`TEST_DB_URL`이 없으면 DB 연결 테스트만 건너뛰고 나머지는 실행합니다.
 
 ## 검증 결과
 
@@ -199,7 +240,7 @@ DB 환경변수가 없으면 DB 연결 테스트 1개만 건너뜁니다.
 
 | 전체 테스트 | 결과 |
 |---|---|
-| Backend (JUnit) | 38개 통과 |
+| Backend (JUnit) | 56개 통과(MySQL 연결 테스트 19개 포함) |
 | Frontend (Node test) | 13개 통과, lint·build 통과 |
 | AI Server (스크립트) | 3개 통과 |
 
@@ -209,15 +250,21 @@ DB 환경변수가 없으면 DB 연결 테스트 1개만 건너뜁니다.
 | 비교 버튼 더블클릭 | 요청 1번만 전송 |
 | 같은 비교 요청 1,000건, 동시 50건 | 모두 200, 본문 1종류, p95 39ms |
 | 예측 조회 1,000건, 동시 50건 | 모두 200, p95 385ms |
+| 같은 키로 저장 20건 동시 요청 | 1건만 저장(201 1번, 200 19번) |
+| 저장 도중 실패 | 반입안과 시설 모두 저장되지 않음 |
+| 반입안 목록 조회 | 건수와 관계없이 쿼리 4번 |
+| 저장 후 Spring Boot 재시작 | 저장한 내용 유지 |
+| MySQL 중단 → 재시작 | 약 5초 뒤 503, 비교 기능은 계속 동작, Spring Boot 재시작 없이 복구 |
 | 화면 너비 390·768·1440px | 가로 넘침 없음 |
 
 응답 시간은 같은 PC에서 한 번 측정한 값이며 운영 성능을 뜻하지 않습니다.
 
 ## 한계
 
-- **로그인과 권한이 없습니다.** 업무 API가 열려 있어 로컬 시연용으로만 사용하며, 인증을 넣기 전에는 배포하지 않습니다.
+- **로그인과 권한이 없습니다.** 누구나 반입안을 저장하고 볼 수 있어 로컬 시연용으로만 사용하며, 인증을 넣기 전에는 배포하지 않습니다.
 - **예측 모델의 우위가 크지 않습니다.** 테스트 기간에는 3개월 이동평균보다 오차가 0.12톤 컸습니다. 날씨·인구·행사 같은 외부 요인도 쓰지 않습니다.
 - 반입안 비교는 시설 2곳을 정해진 순서로 채우는 계산이며 최적화가 아닙니다. 시설 값은 모두 가상입니다.
+- 반입안 저장과 이력은 API만 있고 화면이 없습니다. 수정과 삭제 기능도 없습니다.
 - 데이터 연속성은 최근 12개월만 검사합니다. 더 오래된 구간의 중복·음수는 걸러내지 못합니다.
 - 실적 데이터는 자동으로 갱신되지 않습니다. Windows에서 조회 중 파일을 교체하면 파일 잠금으로 조회가 실패할 수 있습니다.
 - AI 서버가 본문 도중 멈추면 504 응답까지 약 7초가 걸렸습니다(읽기 제한은 5초). 원인은 아직 확정하지 못했습니다.
