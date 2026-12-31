@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-// 가상 반입안 비교(PRD 6장). 정해진 순서대로 배정하는 규칙 기반 계산이며 최적화가 아니다.
+// 가상 반입안 비교. 정해진 순서대로 배정하는 규칙 기반 계산이며 최적화가 아니다.
 @Service
 public class SimulationService {
 

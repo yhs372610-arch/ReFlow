@@ -47,7 +47,7 @@ public class ModelInfoResponse {
         @JsonProperty("end_month")
         private String endMonth;
 
-        // 정수 타입 유지 (T1 테스트에서 int 확인)
+        // AI 서버 응답과 같은 정수 타입을 유지한다.
         @JsonProperty("sample_count")
         private Integer sampleCount;
     }

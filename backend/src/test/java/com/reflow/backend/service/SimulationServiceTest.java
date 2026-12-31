@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-// PRD 6장의 수락 테스트와 입력 오류를 확인한다. 모든 값은 가상 데이터다.
+// 배정 규칙과 입력 오류를 확인한다. 모든 값은 가상 데이터다.
 class SimulationServiceTest {
 
     private final SimulationService service = new SimulationService();

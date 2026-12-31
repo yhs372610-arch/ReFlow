@@ -8,7 +8,7 @@ import TonField from '../components/TonField'
 import type { SimulationFacility, SimulationResult } from '../types/api'
 import { checkTonInput, formatAmount } from '../utils/simulation'
 
-// PRD 6장의 가상 기본값. 실제 시설의 용량이나 계약 조건이 아니다.
+// 가상 기본값. 실제 시설의 용량이나 계약 조건이 아니다.
 const DEFAULT_A: FacilityInput = { capacity: '80', contract: '80', eligible: true }
 const DEFAULT_B: FacilityInput = { capacity: '30', contract: '10', eligible: true }
 

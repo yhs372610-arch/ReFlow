@@ -87,7 +87,7 @@ class AiServerServiceTest {
         assertStatus(HttpStatus.BAD_GATEWAY);
     }
 
-    // ===== T3a: 실적 조회 =====
+    // ===== 실적 조회 =====
 
     @Test
     void 실적_정상_응답을_그대로_읽는다() {
@@ -131,7 +131,7 @@ class AiServerServiceTest {
                 .isEqualTo(HttpStatus.BAD_GATEWAY);
     }
 
-    // ===== T3a: 모델 정보 =====
+    // ===== 모델 정보 =====
 
     @Test
     void 모델정보_중첩_구조를_그대로_읽는다() {
