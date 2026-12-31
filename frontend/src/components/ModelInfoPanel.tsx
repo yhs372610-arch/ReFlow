@@ -10,6 +10,7 @@ const FEATURE_LABELS: Record<string, string> = {
   pred_naive: '지난달 실적',
   pred_seasonal: '전년 같은 달 실적',
   pred_ma3: '최근 3개월 평균',
+  days_in_month: '예측할 달의 날 수',
 }
 
 export default function ModelInfoPanel({ info }: ModelInfoPanelProps) {

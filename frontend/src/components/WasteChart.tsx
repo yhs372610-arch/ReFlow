@@ -15,6 +15,10 @@ interface PointProps {
 export default function WasteChart({ points }: WasteChartProps) {
   const ticks = getAxisTicks(points)
   const hasForecast = points.some((point) => point.isForecast)
+  // 예측이 관측보다 높으면 예측 이름표를 위, 관측 이름표를 아래에 써서 겹치지 않게 한다.
+  const forecastPoint = points.find((point) => point.isForecast)
+  const lastObserved = points.findLast((point) => point.observed !== null)?.observed ?? 0
+  const forecastIsHigher = (forecastPoint?.forecast ?? 0) > lastObserved
   const lastObservedMonth = points.findLast((point) => point.observed !== null)?.month
 
   // 마지막 관측점에만 값과 이름을 쓴다. 앞뒤가 모두 빈 달이면 선이 없으므로 점만 찍는다.
@@ -29,7 +33,7 @@ export default function WasteChart({ points }: WasteChartProps) {
       <g key={payload.month}>
         <circle cx={cx} cy={cy} r={5} fill="var(--color-observed)" stroke="var(--color-surface)" strokeWidth={2} />
         {isLast && (
-          <text x={cx + 4} y={cy - 14} textAnchor="end" className="chart-label">
+          <text x={cx + 4} y={forecastIsHigher ? cy + 26 : cy - 14} textAnchor="end" className="chart-label">
             관측 {formatTon(payload.observed)}
           </text>
         )}
@@ -50,7 +54,7 @@ export default function WasteChart({ points }: WasteChartProps) {
           stroke="var(--color-surface)"
           strokeWidth={2}
         />
-        <text x={cx + 8} y={cy + 26} textAnchor="end" className="chart-label">
+        <text x={cx + 8} y={forecastIsHigher ? cy - 14 : cy + 26} textAnchor="end" className="chart-label">
           예측 {formatTon(payload.forecast)}
         </text>
       </g>

@@ -13,9 +13,10 @@ assert response.json()["status"] == "running"
 print("[PASS] 서버 상태 확인")
 
 request_data = {
-    "pred_naive": 828.81,
-    "pred_seasonal": 753.55,
-    "pred_ma3": 817.1866666667
+    "pred_naive": 822.78,
+    "pred_seasonal": 875.22,
+    "pred_ma3": 825.5533333333,
+    "days_in_month": 31
 }
 
 response = client.post(
@@ -27,14 +28,15 @@ assert response.status_code == 200
 
 manual_prediction = response.json()
 
-assert manual_prediction["predict_amount_ton"] == 828.53
+assert manual_prediction["predict_amount_ton"] == 856.81
 
 print("[PASS] 수동 예측 API")
 
 invalid_data = {
     "pred_naive": -100,
     "pred_seasonal": 753.55,
-    "pred_ma3": 817.19
+    "pred_ma3": 817.19,
+    "days_in_month": 31
 }
 
 response = client.post(
@@ -46,15 +48,24 @@ assert response.status_code == 422
 
 print("[PASS] 음수 입력 검증")
 
+for days in [27, 32, 30.5]:
+    response = client.post(
+        "/predict",
+        json={**request_data, "days_in_month": days}
+    )
+    assert response.status_code == 422
+
+print("[PASS] 날 수 입력 검증")
+
 response = client.get("/predict/next")
 
 assert response.status_code == 200
 
 forecast = response.json()
 
-assert forecast["observed_through"] == "2026-10"
-assert forecast["forecast_month"] == "2026-11"
-assert forecast["predict_amount_ton"] == 828.53
+assert forecast["observed_through"] == "2026-11"
+assert forecast["forecast_month"] == "2026-12"
+assert forecast["predict_amount_ton"] == 856.81
 assert forecast["unit"] == "ton"
 assert len(forecast["data_version"]) == 64
 
@@ -72,13 +83,13 @@ assert response.status_code == 200
 history = response.json()
 
 assert history["observed_from"] == "2015-01"
-assert history["observed_through"] == "2026-10"
-assert history["count"] == 142
+assert history["observed_through"] == "2026-11"
+assert history["count"] == 143
 
-assert len(history["records"]) == 142
+assert len(history["records"]) == 143
 
-assert history["records"][-1]["date"] == "2026-10"
-assert history["records"][-1]["amount_ton"] == 828.81
+assert history["records"][-1]["date"] == "2026-11"
+assert history["records"][-1]["amount_ton"] == 822.78
 
 assert history["unit"] == forecast["unit"]
 
@@ -96,21 +107,23 @@ assert response.status_code == 200
 info = response.json()
 
 assert info["model"] == "Linear Regression"
-assert info["model_version"] == "0.1.0"
+assert info["model_version"] == "0.2.0"
 
-assert info["training"]["sample_count"] == 130
+assert info["training"]["sample_count"] == 131
+assert info["training"]["end_month"] == history["observed_through"]
 assert type(info["training"]["sample_count"]) is int
 
 assert info["features"] == [
     "pred_naive",
     "pred_seasonal",
-    "pred_ma3"
+    "pred_ma3",
+    "days_in_month"
 ]
 
-assert info["evaluation"]["comparison"][0]["validation_mae"] == 43.54
-assert info["evaluation"]["comparison"][0]["test_mae"] == 33.49
+assert info["evaluation"]["comparison"][0]["validation_mae"] == 33.09
+assert info["evaluation"]["comparison"][0]["test_mae"] == 33.47
 
-assert len(info["limitations"]) == 4
+assert len(info["limitations"]) == 6
 
 print("[PASS] 모델 정보 조회 API")
 

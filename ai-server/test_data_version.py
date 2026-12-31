@@ -12,7 +12,7 @@ from main import app, load_waste_data
 client = TestClient(app)
 
 old_file = waste_data.DATA_PATH.read_bytes()
-new_file = old_file.replace(b"828.81", b"928.81")
+new_file = old_file.replace(b"822.78", b"922.78")
 
 assert new_file != old_file
 
