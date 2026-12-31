@@ -4,8 +4,6 @@ from schemas import (
     PredictNextResponse
 )
 
-from schemas import PredictRequest
-
 from prediction import (
     model,
     create_next_features,
@@ -17,18 +15,14 @@ from waste_data import (
     validate_waste_data
 )
 
-from fastapi import FastAPI, HTTPException
-from pathlib import Path
+from fastapi import FastAPI
 
 import pandas as pd
-import joblib
 
 app = FastAPI(
     title = "ReFlow AI Server",
     version = "0.1.0",
 )
-
-BASE_DIR = Path(__file__).resolve().parent
 
 @app.get("/")
 def home():
