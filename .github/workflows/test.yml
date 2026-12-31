@@ -1,0 +1,102 @@
+name: 테스트
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# 같은 PR에 새 커밋을 올리면 이전 실행은 멈춘다.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # 실행할 때마다 새로 만들고 끝나면 사라지는 테스트 전용 DB
+          MYSQL_DATABASE: reflow_test
+          MYSQL_ROOT_PASSWORD: ci-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_USERNAME: root
+      DB_PASSWORD: ci-only
+      TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/reflow_test?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew test --console=plain
+      # DB 테스트는 TEST_DB_URL이 없으면 건너뛴다. 건너뛴 채로 통과하지 않게 확인한다.
+      - name: 건너뛴 테스트가 없는지 확인
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import sys
+          import xml.etree.ElementTree as ET
+
+          suites = [ET.parse(path).getroot() for path in glob.glob("build/test-results/test/*.xml")]
+          total = sum(int(suite.get("tests")) for suite in suites)
+          skipped = sum(int(suite.get("skipped")) for suite in suites)
+          print(f"실행 {total}개, 건너뜀 {skipped}개")
+          sys.exit(1 if total == 0 or skipped else 0)
+          EOF
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+
+  ai-server:
+    name: AI Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ai-server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r ../requirements.txt
+      - run: python test_api.py
+      - run: python test_predict_next.py
+      - run: python test_data_version.py
+      - run: python test_train_model.py

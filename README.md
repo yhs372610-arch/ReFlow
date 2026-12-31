@@ -1,5 +1,7 @@
 # ReFlow
 
+[![테스트](https://github.com/yhs372610-arch/ReFlow/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/yhs372610-arch/ReFlow/actions/workflows/test.yml)
+
 구청 청소행정 담당자가 **월별 폐기물 실적 확인 → 다음 달 배출량 예측 → 시설 반입안 비교 → 저장**을 한 화면 흐름에서 할 수 있게 만든 의사결정 지원 웹 서비스입니다. (예측은 부산광역시 영도구 일반쓰레기, 자료 조회는 부산 16개 구·군과 김해시 · 개인 프로젝트 · 2026.12.15 ~ 12.28)
 
 ## 핵심 결과
@@ -293,6 +295,8 @@ cd ..\ai-server; $env:PYTHONUTF8 = "1"
 ```
 
 `TEST_DB_URL`이 없으면 DB 연결 테스트만 건너뛰고 나머지는 실행합니다.
+
+PR을 올리거나 main에 머지하면 [GitHub Actions](.github/workflows/test.yml)가 같은 테스트를 새 MySQL과 함께 실행합니다. 이때는 건너뛴 테스트가 하나라도 있으면 실패합니다.
 
 ## 검증 결과
 
