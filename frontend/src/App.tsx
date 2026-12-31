@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout'
 import DashboardPage from './pages/DashboardPage'
 import HistoryDetailPage from './pages/HistoryDetailPage'
 import HistoryPage from './pages/HistoryPage'
+import RegionPage from './pages/RegionPage'
 import SimulationPage from './pages/SimulationPage'
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <AppLayout>
         <Routes>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/regions" element={<RegionPage />} />
           <Route path="/simulation" element={<SimulationPage />} />
           <Route path="/history" element={<HistoryPage />} />
           <Route path="/history/:id" element={<HistoryDetailPage />} />

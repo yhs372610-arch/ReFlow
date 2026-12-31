@@ -8,6 +8,7 @@ interface AppLayoutProps {
 
 const MENUS = [
   { path: '/', label: '운영 대시보드' },
+  { path: '/regions', label: '지역별 자료' },
   { path: '/simulation', label: '반입안 비교' },
   { path: '/history', label: '저장한 반입안' },
 ]

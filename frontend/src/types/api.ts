@@ -106,3 +106,28 @@ export interface SavedSimulationList {
   size: number
   total_count: number
 }
+
+// 지역 선택 목록 (GET /api/regions)
+export interface Region {
+  code: string
+  province: string
+  district: string
+}
+
+export type WasteType = 'GENERAL' | 'FOOD' | 'RECYCLABLE' | 'FOOD_RFID'
+
+export interface AnnualWaste {
+  year: number
+  total_ton: number
+  mixed_ton: number
+  burnable_percent: number | null
+  recyclable_ton: number
+  food_ton: number
+}
+
+// 한 지역의 자료 (GET /api/regions/{code}). monthly에는 자료가 있는 종류만 들어 있다.
+export interface RegionDetail {
+  region: Region
+  annual: AnnualWaste[]
+  monthly: { waste_type: WasteType; records: WasteRecord[] }[]
+}
