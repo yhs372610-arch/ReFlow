@@ -6,6 +6,7 @@ from schemas import (
 
 from prediction import (
     model,
+    trained_info,
     create_next_features,
     predict_amount
 )
@@ -37,7 +38,8 @@ def predict(request: PredictRequest):
     input_data = pd.DataFrame([{
         "pred_naive": request.pred_naive,
         "pred_seasonal": request.pred_seasonal,
-        "pred_ma3": request.pred_ma3
+        "pred_ma3": request.pred_ma3,
+        "days_in_month": request.days_in_month
     }])
 
     prediction = predict_amount(input_data)
@@ -103,44 +105,22 @@ def waste_history():
 def model_info():
     return{
         "model" : "Linear Regression",
-        "model_version" : "0.1.0",
+        "model_version" : "0.2.0",
         "province" : "부산광역시",
         "district" : "영도구",
         "waste_type" : "일반쓰레기",
         "unit" : "ton",
 
-        "training": {
-            "start_month" : "2016-01",
-            "end_month" : "2026-10",
-            "sample_count" : 130
-        },
+        "training": trained_info["training"],
 
         "features": model.feature_names_in_.tolist(),
 
-        "evaluation": {
-            "validation_period": {
-                "start": "2025-01",
-                "end": "2025-12"
-            },
-            "test_period": {
-                "start": "2026-01",
-                "end": "2026-10"
-            },
-            "comparison":[
-                {
-                    "model" : "Linear Regression",
-                    "validation_mae" : 43.54,
-                    "test_mae" : 33.49
-                },
-                {
-                    "model" : "Moving Average",
-                    "validation_mae" : 44.87,
-                    "test_mae" : 33.37
-                }
-            ]
-        },
+        "evaluation": trained_info["evaluation"],
+
         "limitations":[
             "직전 월 실적이 확보되었다고 가정한 1개월 앞 예측",
+            "2026년 테스트에서는 날 수를 뺀 모델과 3개월 이동평균보다 오차가 큼",
+            "날 수는 2026년까지의 결과를 본 뒤 고른 입력값이라, 새로 나오는 달로 더 확인해야 함",
             "평가 지표는 운영 모델 재학습 이전의 실험 결과",
             "MAE는 미래 예측의 오차 범위를 보장하지 않음",
             "날씨, 인구, 지역 행사 등 외부 변수 미반영"

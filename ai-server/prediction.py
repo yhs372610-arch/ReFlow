@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 import joblib
+import json
 
 
 # 1. 머신러닝 모델 경로 설정
@@ -11,9 +12,14 @@ MODEL_PATH = (
     BASE_DIR / "models" / "yeongdo_general_model.joblib"
 )
 
+MODEL_INFO_PATH = BASE_DIR / "models" / "model_info.json"
+
 
 # 2. 학습된 모델 불러오기
 model = joblib.load(MODEL_PATH)
+
+# 학습 기간과 평가 결과. 모델과 함께 train_model.py가 만든다.
+trained_info = json.loads(MODEL_INFO_PATH.read_text(encoding="utf-8"))
 
 
 # 3. 다음 달 예측용 Feature 생성
@@ -32,7 +38,8 @@ def create_next_features(general):
     input_data = pd.DataFrame([{
         "pred_naive": last_month,
         "pred_seasonal": last_year,
-        "pred_ma3": ma3
+        "pred_ma3": ma3,
+        "days_in_month": next_date.days_in_month
     }])
 
     return next_date, input_data
