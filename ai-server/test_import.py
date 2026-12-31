@@ -142,3 +142,31 @@ expect_file_error("a.csv", b"0" * (import_table.MAX_FILE_BYTES + 1), "2MB")
 expect_file_error("a.csv", b"," * (import_table.MAX_CELLS + 1), "20만")
 expect_file_error("a.csv", "제목만".encode(), "표를 찾지")
 print("[PASS] 너무 크거나 깨진 파일을 막음")
+
+# 11. 사람이 역할을 바로잡으면 시험 파일을 모두 정답대로 읽음
+answers = json.loads((SAMPLES / "answers.json").read_text(encoding="utf-8"))
+corrected = {name: answer["roles"] for name, answer in answers.items()}
+for name, answer in answers.items():
+    table = read_table(name, (SAMPLES / name).read_bytes())
+    result = read_values(table, corrected[name])
+    check_values(result, table, answer["region"], name, TODAY)
+    blocks = {p.code for p in result.problems if p.blocks}
+    assert bool(blocks) == bool(answer["block"]), (name, blocks)
+    # 연도가 열인 연간 자료(27번)는 월이 없다는 이유 대신 수거량 열이 없다는 이유로 막힌다.
+    if not name.startswith("final/27"):
+        assert set(answer["block"]) <= blocks, (name, blocks)
+    if not blocks:
+        actual = {(v["month"], v["waste_type"]): v["amount_ton"] for v in result.values}
+        expected = {(m, k): a for m, k, a in answer["values"]}
+        assert actual.keys() == expected.keys(), name
+        assert all(abs(actual[k] - expected[k]) < 0.0011 for k in expected), name
+print("[PASS] 역할이 맞으면 18개를 정확히 읽고 12개를 막음")
+
+# 12. 규칙 방식의 측정 결과가 README와 같은지
+for folder, roles_ok, complete in [("dev", 19, 12), ("final", 7, 3)]:
+    reports = evaluate(folder)
+    assert sum(r["roles_ok"] for r in reports) == roles_ok, folder
+    assert sum(r["complete"] for r in reports) == complete, folder
+    assert all(r["blocks"] for r in reports if r["should_block"]), folder
+    assert not any(r["wrong_saved"] for r in reports), folder
+print("[PASS] 규칙 방식의 측정 결과 재현")

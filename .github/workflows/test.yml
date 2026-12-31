@@ -100,3 +100,4 @@ jobs:
       - run: python test_predict_next.py
       - run: python test_data_version.py
       - run: python test_train_model.py
+      - run: python test_import.py
