@@ -46,6 +46,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(RegionNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleRegionNotFound(RegionNotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ErrorResponse(e.getMessage()));
+    }
+
     @ExceptionHandler(DuplicateRequestKeyException.class)
     public ResponseEntity<ErrorResponse> handleDuplicateRequestKey(DuplicateRequestKeyException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(e.getMessage()));
