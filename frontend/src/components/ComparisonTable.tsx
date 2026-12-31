@@ -46,8 +46,8 @@ export default function ComparisonTable({ result }: ComparisonTableProps) {
           <Row title="미배정 사유" left={<Reasons plan={baseline} />} right={<Reasons plan={alternative} />} />
           <Row
             title="배정 비율"
-            left={<AllocationBar demand={demand} allocated={baseline.total_allocated_ton} />}
-            right={<AllocationBar demand={demand} allocated={alternative.total_allocated_ton} />}
+            left={<AllocationBar demand={demand} plan={baseline} />}
+            right={<AllocationBar demand={demand} plan={alternative} />}
           />
         </tbody>
       </table>
@@ -92,16 +92,33 @@ function Reasons({ plan }: { plan: SimulationPlan }) {
   )
 }
 
-// 두 안 모두 0톤부터 같은 요청량까지를 막대 전체 길이로 쓴다.
-function AllocationBar({ demand, allocated }: { demand: number; allocated: number }) {
-  const percent = getAllocatedPercent(demand, allocated)
+// 두 안 모두 0톤부터 같은 요청량까지를 막대 전체 길이로 쓴다. 회색은 미배정이다.
+function AllocationBar({ demand, plan }: { demand: number; plan: SimulationPlan }) {
+  const percent = getAllocatedPercent(demand, plan.total_allocated_ton)
   if (percent === null) return '요청량이 0톤이라 계산하지 않음'
 
   return (
     <>
-      <div className="h-3 overflow-hidden rounded-sm bg-line" aria-hidden="true">
-        <div className="h-full bg-brand" style={{ width: `${percent}%` }} />
+      <div className="flex h-3 overflow-hidden rounded-sm bg-line" aria-hidden="true">
+        {plan.allocations.map(({ facility, allocated_ton: allocated }) => (
+          <div
+            key={facility}
+            className={facility === 'A' ? 'bg-brand' : 'bg-observed'}
+            style={{ width: `${getAllocatedPercent(demand, allocated)}%` }}
+          />
+        ))}
       </div>
+      <p className="mt-1 text-xs" aria-hidden="true">
+        {plan.allocations.map(({ facility }) => (
+          <span key={facility} className="mr-3 inline-block">
+            <span className={`mr-1 inline-block size-2 ${facility === 'A' ? 'bg-brand' : 'bg-observed'}`} />
+            시설 {facility}
+          </span>
+        ))}
+        {plan.unallocated_ton > 0 && (
+          <span className="inline-block"><span className="mr-1 inline-block size-2 bg-line" />미배정</span>
+        )}
+      </p>
       <p className="mt-1 text-xs text-muted">{formatAmount(demand)}톤 중 {formatAmount(percent)}%</p>
     </>
   )

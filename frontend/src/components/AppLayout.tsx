@@ -9,6 +9,7 @@ interface AppLayoutProps {
 const MENUS = [
   { path: '/', label: '운영 대시보드' },
   { path: '/simulation', label: '반입안 비교' },
+  { path: '/history', label: '저장한 반입안' },
 ]
 
 // 왼쪽 메뉴와 본문. 좁은 화면에서는 메뉴 버튼을 눌러 펼친다.

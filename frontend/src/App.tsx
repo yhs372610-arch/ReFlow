@@ -1,6 +1,8 @@
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 import AppLayout from './components/AppLayout'
 import DashboardPage from './pages/DashboardPage'
+import HistoryDetailPage from './pages/HistoryDetailPage'
+import HistoryPage from './pages/HistoryPage'
 import SimulationPage from './pages/SimulationPage'
 
 export default function App() {
@@ -10,6 +12,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/simulation" element={<SimulationPage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/history/:id" element={<HistoryDetailPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AppLayout>
